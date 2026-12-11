@@ -219,3 +219,17 @@ TEST_CASE("Test read_output with different file endings") {
     CHECK(points.clusterIndexes()[1] == -1);
   }
 }
+
+TEST_CASE("Test device index checks") {
+  const auto n_devices = alpaka::getDevCount(clue::Platform{});
+  const auto invalid_id = static_cast<uint32_t>(n_devices);
+
+  CHECK_NOTHROW(clue::get_device(invalid_id - 1));
+  CHECK_THROWS_WITH_AS(clue::get_device(invalid_id),
+                       doctest::Contains("number of available devices"),
+                       std::out_of_range);
+  CHECK_THROWS_AS(clue::get_queue(invalid_id), std::out_of_range);
+  CHECK_THROWS_AS(clue::get_queue(n_devices), std::out_of_range);
+  CHECK_THROWS_WITH_AS(
+      clue::get_queue(-1), doctest::Contains("Invalid device index -1"), std::out_of_range);
+}
